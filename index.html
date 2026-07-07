@@ -88,7 +88,7 @@
     <div class="fixed inset-0 pointer-events-none z-10 scanline"></div>
 
     <!-- HIGH-TECH TERMINAL LOADER OVERLAY -->
-    <div id="loader-overlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-6 bg-background/80 backdrop-blur-md">
+    <div id="loader-overlay" class="fixed inset-0 z-50 items-center justify-center p-6 bg-background/80 backdrop-blur-md">
         <div id="loading-console-container" class="w-full max-w-2xl p-8 flex flex-col font-mono text-sm border-4 border-primary bg-background shadow-2xl relative">
             <!-- Terminal Header -->
             <div class="flex justify-between items-center border-b-2 border-primary pb-4 mb-6">
@@ -160,7 +160,7 @@
     <!-- ============================================ -->
     <!--          DESKTOP DASHBOARD VIEW              -->
     <!-- ============================================ -->
-    <div id="desktop-dashboard" class="relative z-20 hidden min-h-screen pl-24 flex-col">
+    <div id="desktop-dashboard" class="relative z-20 min-h-screen pl-24">
         <!-- Shared Desktop Navigation Bar -->
         <nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-12 py-8 bg-transparent pointer-events-none">
             <div class="font-headline font-black text-4xl tracking-tighter text-primary dark:text-primary-fixed uppercase pointer-events-auto select-none">DEVSTATS</div>
@@ -170,7 +170,7 @@
                 <a class="font-headline uppercase font-black tracking-tighter text-4xl text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="nav-process-lnk">Process</a>
             </div>
             <div class="flex items-center gap-4 pointer-events-auto">
-                <div id="dashboard-avatar-thumb" class="w-10 h-10 bg-primary rounded-full bg-cover bg-center border-2 border-primary"></div>
+                <div id="dashboard-avatar-thumb" class="w-10 h-10 rounded-full bg-cover bg-center border-2 border-primary avatar-skeleton avatar-placeholder-white"></div>
                 <span id="dashboard-status-label" class="font-label font-bold text-xs uppercase tracking-widest">Identity_Verified</span>
             </div>
         </nav>
@@ -178,7 +178,7 @@
         <!-- Shared Desktop Sidebar Navigation -->
         <aside class="fixed left-0 top-1/2 -translate-y-1/2 h-auto w-24 flex flex-col items-center gap-8 py-12 bg-background border-r-2 border-primary shadow-[6px_6px_0px_0px_rgba(26,26,26,1)] z-40">
             <div class="flex flex-col items-center gap-1 mb-4 select-none">
-                <div class="w-10 h-10 border-2 border-primary overflow-hidden bg-cover bg-center" id="sidebar-avatar-frame"></div>
+                <div class="w-10 h-10 border-2 border-primary overflow-hidden bg-cover bg-center avatar-skeleton avatar-placeholder-white" id="sidebar-avatar-frame"></div>
                 <span class="font-label uppercase font-bold text-[8px] tracking-[0.2em] text-primary" id="sidebar-op-tag">OP_01</span>
             </div>
             <nav class="flex flex-col gap-6">
@@ -328,10 +328,12 @@
             </section>
 
             <!-- TAB 2: COLLECTIBLE IDENTITY CARD -->
-            <section id="tab-content-card" class="dashboard-tab px-12 md:px-24 hidden min-h-[80vh] flex items-center justify-center py-12">
+            <section id="tab-content-card" class="dashboard-tab px-12 md:px-24 min-h-[80vh] items-center justify-center py-12">
                 <div class="card-container w-full max-w-[480px] aspect-[2/3] relative">
                     <!-- Collectible Card -->
                     <div class="collectible-card w-full h-full bg-surface border-[3px] border-primary relative overflow-hidden neo-brutalist-border" id="collectible-card">
+                        <!-- Animated shine overlay -->
+                        <div class="card-shine-overlay"></div>
                         <!-- Local canvas for card layout lighting backdrop -->
                         <div class="absolute inset-0 w-full h-full opacity-40 mix-blend-multiply pointer-events-none">
                             <canvas id="card-shader-canvas" class="w-full h-full block"></canvas>
@@ -351,6 +353,8 @@
                                     <div id="card-serial-no" class="font-headline font-black text-2xl">001/999</div>
                                 </div>
                             </div>
+                            <!-- Holographic foil strip -->
+                            <div class="card-foil-strip my-2"></div>
 
                             <!-- Card Middle Avatar (Parallax Frame) -->
                             <div class="relative flex-grow flex items-center justify-center py-8">
@@ -363,7 +367,7 @@
                                     <div id="card-region-pill" class="font-headline font-black text-xl">E_EUROPE</div>
                                 </div>
                                 
-                                <div class="w-64 h-80 relative overflow-hidden border-[3px] border-primary bg-surface-variant" id="avatar-container">
+                                <div class="w-64 h-80 relative overflow-hidden border-[3px] border-primary" id="avatar-container">
                                     <img class="parallax-avatar absolute top-0 left-0 w-full h-full object-cover scale-110" id="card-avatar-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjUwCkRFe6X5Cuip6tb04Z-duQXMa4TOhv-l3VMDV9zp-4Y8NjItALKhnHObYsuCfAkWwdN5ngd5k45KtWV6AQCKDlWh3HUrkb3V9YsuqShsJFPVP9Nw2DRhsMVMj_kasAjDj59RwTVSZr5_rv969DYCUV09SOdFhL109-N1L6JRSOuMwbgGxS9f3BX-WOM0vNlk8efC8Xb-0VRcxaAqJy5dCZ52qlUhqrzi2zm6Yn1YoCUMi9pnupV9VI8nmrhwMjxKyWoWmTqPg" alt="Card Avatar"/>
                                     <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-white/40 pointer-events-none"></div>
                                 </div>
@@ -411,21 +415,29 @@
             </section>
 
             <!-- TAB 3: SYSTEM PROCESS STEPS -->
-            <section id="tab-content-process" class="dashboard-tab px-12 md:px-24 hidden min-h-[70vh] flex flex-col justify-center">
+            <section id="tab-content-process" class="dashboard-tab px-12 md:px-24 min-h-[70vh] flex-col justify-center">
                 <div class="max-w-6xl mx-auto w-full">
                     <h2 class="font-headline font-black text-6xl uppercase tracking-tighter mb-12 border-b-4 border-primary pb-4 inline-block">Processing Pipeline</h2>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border-4 border-primary">
-                        <div class="p-12 border-b-4 md:border-b-0 md:border-r-4 border-primary hover:bg-primary-container transition-colors group cursor-crosshair">
+                        <div class="pipeline-step p-12 border-b-4 md:border-b-0 md:border-r-4 border-primary hover:bg-primary-container transition-colors group cursor-crosshair">
+                            <div class="pipeline-status-dot"></div>
+                            <div class="pipeline-badge">01</div>
                             <span class="material-symbols-outlined text-6xl mb-8 group-hover:scale-125 transition-transform block">database</span>
                             <h5 class="font-headline font-black text-4xl uppercase mb-4">Ingest</h5>
                             <p class="font-body text-sm leading-relaxed">Raw data extraction from GitHub's neural nodes. Every commit, issue, and pulse point captured.</p>
+                            <div class="pipeline-connector hidden md:block"></div>
                         </div>
-                        <div class="p-12 border-b-4 md:border-b-0 md:border-r-4 border-primary bg-primary text-white hover:bg-tertiary transition-colors group cursor-crosshair">
+                        <div class="pipeline-step p-12 border-b-4 md:border-b-0 md:border-r-4 border-primary bg-primary text-white hover:bg-tertiary transition-colors group cursor-crosshair">
+                            <div class="pipeline-status-dot processing"></div>
+                            <div class="pipeline-badge">02</div>
                             <span class="material-symbols-outlined text-6xl mb-8 text-primary-container group-hover:rotate-90 transition-transform block">settings_input_component</span>
                             <h5 class="font-headline font-black text-4xl uppercase mb-4 text-background">Synthesize</h5>
                             <p class="font-body text-sm leading-relaxed opacity-80 text-background">Algorithms analyze linguistic patterns in commit messages and logical density in diffs.</p>
+                            <div class="pipeline-connector hidden md:block"></div>
                         </div>
-                        <div class="p-12 hover:bg-secondary hover:text-white transition-colors group cursor-crosshair">
+                        <div class="pipeline-step p-12 hover:bg-secondary hover:text-white transition-colors group cursor-crosshair">
+                            <div class="pipeline-status-dot active"></div>
+                            <div class="pipeline-badge">03</div>
                             <span class="material-symbols-outlined text-6xl mb-8 group-hover:translate-x-4 transition-transform block">terminal</span>
                             <h5 class="font-headline font-black text-4xl uppercase mb-4">Visualize</h5>
                             <p class="font-body text-sm leading-relaxed group-hover:text-white">Identity output rendered through a premium aesthetic lens. Form follows function.</p>

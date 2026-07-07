@@ -255,15 +255,22 @@ function initNavigation() {
 
     function switchTab(targetId, activeButton) {
         // Hide all tabs
-        tabs.forEach(tab => tab.classList.add('hidden'));
+        tabs.forEach(tab => {
+            tab.classList.add('hidden');
+            tab.style.display = '';
+        });
         
-        // Show target tab
+        // Show target tab with correct flex direction
         const targetTab = document.getElementById(targetId);
         targetTab.classList.remove('hidden');
         if (targetId === 'tab-content-card') {
-            targetTab.classList.add('flex');
+            targetTab.style.display = 'flex';
+            targetTab.style.flexDirection = 'row';
+        } else if (targetId === 'tab-content-process') {
+            targetTab.style.display = 'flex';
+            targetTab.style.flexDirection = 'column';
         } else {
-            targetTab.classList.remove('flex');
+            targetTab.style.display = 'block';
         }
 
         // Reset sidebar button highlights
@@ -297,6 +304,7 @@ function initNavigation() {
 
     function disconnectIdentity() {
         // Hide layouts
+        desktopDashboard.classList.remove('dash-visible');
         desktopDashboard.classList.add('hidden');
         mobileDashboard.classList.add('hidden');
         
@@ -321,7 +329,7 @@ function synthesizeIdentity(username) {
     const statusText = document.getElementById('terminal-status-text');
 
     // Show Loader
-    loaderOverlay.classList.remove('hidden');
+    loaderOverlay.classList.add('loader-active');
     logsContainer.innerHTML = '';
     progressBar.style.width = '0%';
     percentageText.textContent = '0%';
@@ -360,12 +368,14 @@ function synthesizeIdentity(username) {
                 gitHubDataPromise.then(profile => {
                     setTimeout(() => {
                         applyProfileData(profile);
-                        loaderOverlay.classList.add('hidden');
+                        loaderOverlay.classList.remove('loader-active');
                         document.getElementById('landing-screen').classList.add('hidden');
                         
                         // Decide layout on window size
                         if (window.innerWidth >= 768) {
-                            document.getElementById('desktop-dashboard').classList.remove('hidden');
+                            const dd = document.getElementById('desktop-dashboard');
+                            dd.classList.remove('hidden');
+                            dd.classList.add('dash-visible');
                         } else {
                             document.getElementById('mobile-dashboard').classList.remove('hidden');
                         }
@@ -589,10 +599,18 @@ function applyProfileData(profile) {
     const avThumb = document.getElementById('dashboard-avatar-thumb');
     const avFrame = document.getElementById('sidebar-avatar-frame');
     avThumb.style.backgroundImage = `url('${profile.avatarUrl}')`;
+    avThumb.style.backgroundSize = 'cover';
+    avThumb.style.backgroundPosition = 'center';
+    avThumb.classList.remove('avatar-skeleton');
     avFrame.style.backgroundImage = `url('${profile.avatarUrl}')`;
+    avFrame.style.backgroundSize = 'cover';
+    avFrame.style.backgroundPosition = 'center';
+    avFrame.classList.remove('avatar-skeleton');
     
     document.getElementById('dashboard-status-label').textContent = profile.aggregatePower > 90 ? 'Identity_Verified' : 'Operator_Logged';
-    document.getElementById('sidebar-op-tag').textContent = `OP_${profile.serial.substring(0, 2)}`;
+    // Fix: extract the numeric part of serial (e.g. "001/999" → "001" → "01")
+    const serialNum = profile.serial.split('/')[0]; // "001"
+    document.getElementById('sidebar-op-tag').textContent = `OP_${serialNum.substring(1)}`; // skip leading zero → "01"
 
     // 2. Collectible Card Mapping
     document.getElementById('card-op-name').innerHTML = profile.fullName.replace(' ', '<br/>');
@@ -629,10 +647,11 @@ function applyProfileData(profile) {
     document.getElementById('mob-uptime-value').textContent = profile.successRate.replace('%', '');
     document.getElementById('mob-commits-value').textContent = profile.annualCommits.toUpperCase();
 
-    // Set mobile bar sizes
-    document.getElementById('mob-bar-logic').style.width = `${profile.logicScore * 0.8}%`;
-    document.getElementById('mob-bar-speed').style.width = `${profile.speedScore * 0.8}%`;
-    document.getElementById('mob-bar-aggregate').style.width = `${profile.aggregatePower * 0.8}%`;
+    // Set mobile bar widths — max container is ~192px (w-48), scale to 0..192px
+    const MAX_BAR_WIDTH = 192;
+    document.getElementById('mob-bar-logic').style.width = `${Math.round((profile.logicScore / 100) * MAX_BAR_WIDTH)}px`;
+    document.getElementById('mob-bar-speed').style.width = `${Math.round((profile.speedScore / 100) * MAX_BAR_WIDTH)}px`;
+    document.getElementById('mob-bar-aggregate').style.width = `${Math.round((profile.aggregatePower / 100) * MAX_BAR_WIDTH)}px`;
 
     // Credits section mobile
     document.getElementById('mob-credits-username').textContent = profile.fullName.toUpperCase().replace(' ', '_');

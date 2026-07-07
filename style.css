@@ -149,11 +149,186 @@ body {
     transition: all 0.3s ease;
 }
 
-/* UI Loading Logs terminal styling */
+/* ==========================================================================
+   LOADER OVERLAY — Display Toggle (fixes Tailwind hidden+flex conflict)
+   ========================================================================== */
+
+#loader-overlay {
+    display: none;
+}
+#loader-overlay.loader-active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   DESKTOP DASHBOARD — Display Toggle (fixes Tailwind hidden+flex conflict)
+   ========================================================================== */
+
+#desktop-dashboard {
+    display: none;
+}
+#desktop-dashboard.dash-visible {
+    display: flex;
+}
+
+/* ==========================================================================
+   LOADER CONSOLE — Solid White Background (was warm cream)
+   ========================================================================== */
+
 #loading-console-container {
-    background: rgba(245, 240, 232, 0.95);
+    background: #ffffff;
     border: 4px solid #1a1a1a;
     box-shadow: 12px 12px 0px 0px #1a1a1a;
+}
+
+/* ==========================================================================
+   AVATAR PLACEHOLDER — Clean White Fallback (replaces gray)
+   ========================================================================== */
+
+.avatar-placeholder-white {
+    background-color: #ffffff !important;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Skeleton pulse animation for unloaded avatar containers */
+@keyframes skeleton-pulse {
+    0%, 100% { background-color: #f0f0f0; }
+    50%       { background-color: #e0e0e0; }
+}
+.avatar-skeleton {
+    animation: skeleton-pulse 1.8s ease-in-out infinite;
+    background-color: #f0f0f0;
+}
+
+/* ==========================================================================
+   IDENTITY CARD — Premium Shimmer & Shine Layer
+   ========================================================================== */
+
+/* Card holographic foil strip below header */
+.card-foil-strip {
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        #ffcc00 0%,
+        #ff6b35 20%,
+        #0055ff 40%,
+        #00c4ff 60%,
+        #ffcc00 80%,
+        #e63b2e 100%
+    );
+    background-size: 200% 100%;
+    animation: foil-sweep 4s linear infinite;
+    opacity: 0.85;
+    border-radius: 0;
+}
+@keyframes foil-sweep {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Card surface shimmer overlay */
+.card-shine-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: linear-gradient(
+        135deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.18) 50%,
+        transparent 70%
+    );
+    background-size: 200% 200%;
+    animation: card-shine 6s ease-in-out infinite;
+}
+@keyframes card-shine {
+    0%   { background-position: -100% -100%; }
+    50%  { background-position: 200% 200%; }
+    100% { background-position: -100% -100%; }
+}
+
+/* Avatar container — white background (replaces dull gray surface-variant) */
+#avatar-container {
+    background-color: #ffffff !important;
+}
+
+/* ==========================================================================
+   PIPELINE STEP — Status Indicator Styles
+   ========================================================================== */
+
+.pipeline-step {
+    position: relative;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Numbered badge in top-left of each step */
+.pipeline-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid currentColor;
+    border-radius: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 900;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+}
+
+/* Status dot indicator */
+.pipeline-status-dot {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #d0cbc3; /* idle = gray */
+    border: 2px solid #1a1a1a;
+    transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+.pipeline-status-dot.active {
+    background-color: #00c851;
+    box-shadow: 0 0 8px rgba(0, 200, 81, 0.7);
+}
+.pipeline-status-dot.processing {
+    background-color: #ffcc00;
+    box-shadow: 0 0 8px rgba(255, 204, 0, 0.7);
+    animation: dot-pulse 1s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.4); }
+}
+
+/* Connector arrows between pipeline steps (desktop) */
+.pipeline-connector {
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+    border-left: 16px solid #1a1a1a;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   STAT BAR — Animated Fill Transition
+   ========================================================================== */
+
+.stat-bar-fill {
+    transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 /* Smooth active state colors for collectible stats */
