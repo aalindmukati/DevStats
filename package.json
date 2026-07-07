@@ -1,0 +1,11 @@
+{
+  "name": "dev-stats",
+  "version": "1.0.0",
+  "description": "DevStats Interactive Developer Identity",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y http-server -p 8080"
+  },
+  "author": "Antigravity",
+  "license": "ISC"
+}

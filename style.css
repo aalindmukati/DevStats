@@ -1,0 +1,162 @@
+/* DevStats Core Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700;900&family=Inter:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+/* Typography Utilities */
+.font-headline {
+    font-family: 'Space Grotesk', sans-serif;
+}
+.font-body {
+    font-family: 'Inter', sans-serif;
+}
+.font-label {
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Material Symbols configuration */
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Scroll Snap Container (Mobile) */
+.snap-container {
+    scroll-snap-type: y mandatory;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: scroll;
+    scrollbar-width: none; /* Firefox */
+}
+.snap-container::-webkit-scrollbar {
+    display: none; /* Safari and Chrome */
+}
+.snap-section {
+    scroll-snap-align: start;
+    height: 100vh;
+    height: 100dvh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Base resets & layouts */
+body {
+    background-color: #f5f0e8;
+    font-family: "Inter", sans-serif;
+    overflow-x: hidden;
+}
+
+/* Custom styles from templates */
+.neo-brutalist-border {
+    box-shadow: 8px 8px 0 0 #1a1a1a;
+}
+.neo-border {
+    border: 3px solid #1a1a1a;
+}
+.neo-shadow {
+    box-shadow: 8px 8px 0px 0px #1a1a1a;
+}
+.brutalist-border {
+    border: 3px solid #1a1a1a;
+}
+.brutalist-shadow {
+    box-shadow: 6px 6px 0px 0px #1a1a1a;
+}
+
+.text-outline {
+    -webkit-text-stroke: 2px #1a1a1a;
+    color: transparent;
+}
+.text-huge {
+    font-size: 8rem;
+    line-height: 0.8;
+}
+@media (min-width: 640px) {
+    .text-huge {
+        font-size: 12rem;
+    }
+}
+
+/* Reveal elements on scroll */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-section {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Reactor Core Pulsing Shadows */
+.reactor-core {
+    box-shadow: 0 0 80px rgba(255, 204, 0, 0.2), inset 0 0 40px rgba(255, 204, 0, 0.1);
+    animation: pulse-core 4s infinite ease-in-out;
+}
+@keyframes pulse-core {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.02); opacity: 0.95; }
+}
+
+/* Scanline Effect */
+.scanline {
+    width: 100%;
+    height: 2px;
+    background: rgba(26, 26, 26, 0.05);
+    position: absolute;
+    animation: scan 10s linear infinite;
+    pointer-events: none;
+}
+@keyframes scan {
+    from { top: 0; }
+    to { top: 100%; }
+}
+
+/* Parallax elements */
+.parallax-avatar {
+    transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+}
+.card-container {
+    perspective: 1000px;
+}
+.collectible-card {
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+}
+
+/* Background grain overlay */
+.grain {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDHJXmyGKwKAKh4BjKhv5UzNujMbX1H52_4JCMWZWF6Tk-IcohjCRjTXiucKLMH2-0xNC_1BK7FU_ME8_iWRVwP8rr1_aA6wpZFOe3z3uLMiL0insBPsnyfSaMqxuJKS_QZnHJ9TBYvYd2VW3qXbPOAtcc7Ki8c3U2qA16RIFMu4tl9sFvbBT5WYwl8hvKjwh77ir4onWUwunh-k6tyjzkrnVJhNRnVzneCjo_iDocdHHcWrGOoZCUAUE5eeyu0FQWvsO3N6NutAbo);
+    filter: contrast(150%) brightness(1000%);
+    opacity: 0.04;
+    pointer-events: none;
+}
+
+/* Floating Navigation Items Transitions */
+.nav-item {
+    transition: all 0.3s ease;
+}
+
+/* UI Loading Logs terminal styling */
+#loading-console-container {
+    background: rgba(245, 240, 232, 0.95);
+    border: 4px solid #1a1a1a;
+    box-shadow: 12px 12px 0px 0px #1a1a1a;
+}
+
+/* Smooth active state colors for collectible stats */
+.collectible-stat-hover {
+    transition: all 0.2s ease-in-out;
+}
