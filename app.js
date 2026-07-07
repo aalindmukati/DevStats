@@ -3,7 +3,7 @@
  * Core Application Script
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+function init() {
     // Initialize WebGL Shaders
     initGlobalShader('global-shader-canvas');
     initGlobalShader('card-shader-canvas');
@@ -16,7 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Setup 3D Card Hover Interaction
     initCard3DParallax();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
 
 /* ==========================================================================
    1. WEBGL SHADER SYSTEM (BAUHAUS GEOMETRIC SHADOWS)
@@ -150,9 +156,6 @@ function initGlobalShader(canvasId) {
    ========================================================================== */
 
 function initNavigation() {
-    const landing = document.getElementById('landing-screen');
-    const desktopDashboard = document.getElementById('desktop-dashboard');
-    const mobileDashboard = document.getElementById('mobile-dashboard');
     const intelForm = document.getElementById('intel-form');
     const usernameInput = document.getElementById('github-username');
 
@@ -162,11 +165,9 @@ function initNavigation() {
     const btnProcess = document.getElementById('btn-tab-process');
     const btnReturn = document.getElementById('btn-tab-return');
 
-    // Desktop Tab Contents
-    const tabs = document.querySelectorAll('.dashboard-tab');
-
     // Desktop header click handlers
-    const navArchiveLnk = document.getElementById('nav-archive-lnk');
+    const navProfileLnk = document.getElementById('nav-profile-lnk');
+    const navAnalysisLnk = document.getElementById('nav-analysis-lnk');
     const navProcessLnk = document.getElementById('nav-process-lnk');
 
     // Mobile specific
@@ -174,49 +175,70 @@ function initNavigation() {
     const mobileMenuTrigger = document.getElementById('mobile-menu-trigger');
 
     // Submitting Form
-    intelForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const username = usernameInput.value.trim();
-        if (username) {
-            synthesizeIdentity(username);
-        }
-    });
+    if (intelForm) {
+        intelForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = usernameInput ? usernameInput.value.trim() : '';
+            if (username) {
+                synthesizeIdentity(username);
+            }
+        });
+    }
 
     // Overview Tab
-    btnOverview.addEventListener('click', () => {
-        switchTab('tab-content-overview', btnOverview);
-    });
+    if (btnOverview) {
+        btnOverview.addEventListener('click', () => {
+            switchTab('tab-content-overview', 'btn-tab-overview');
+        });
+    }
 
     // Card Tab
-    btnCard.addEventListener('click', () => {
-        switchTab('tab-content-card', btnCard);
-    });
+    if (btnCard) {
+        btnCard.addEventListener('click', () => {
+            switchTab('tab-content-card', 'btn-tab-card');
+        });
+    }
 
     // Process Tab
-    btnProcess.addEventListener('click', () => {
-        switchTab('tab-content-process', btnProcess);
-    });
+    if (btnProcess) {
+        btnProcess.addEventListener('click', () => {
+            switchTab('tab-content-process', 'btn-tab-process');
+        });
+    }
 
-    navProcessLnk.addEventListener('click', () => {
-        switchTab('tab-content-process', btnProcess);
-    });
+    if (navProcessLnk) {
+        navProcessLnk.addEventListener('click', () => {
+            switchTab('tab-content-process', 'btn-tab-process');
+        });
+    }
 
-    navArchiveLnk.addEventListener('click', () => {
-        switchTab('tab-content-card', btnCard);
-    });
+    if (navProfileLnk) {
+        navProfileLnk.addEventListener('click', () => {
+            switchTab('tab-content-card', 'btn-tab-card');
+        });
+    }
+
+    if (navAnalysisLnk) {
+        navAnalysisLnk.addEventListener('click', () => {
+            switchTab('tab-content-overview', 'btn-tab-overview');
+        });
+    }
 
     // Return to Landing Screen
-    btnReturn.addEventListener('click', () => {
-        disconnectIdentity();
-    });
+    if (btnReturn) {
+        btnReturn.addEventListener('click', () => {
+            disconnectIdentity();
+        });
+    }
 
-    btnMobDisconnect.addEventListener('click', () => {
-        disconnectIdentity();
-    });
+    if (btnMobDisconnect) {
+        btnMobDisconnect.addEventListener('click', () => {
+            disconnectIdentity();
+        });
+    }
 
     // Mobile scroll snap section tracker
     const mobSections = document.querySelectorAll('.snap-section');
-    const mobNavItems = document.querySelectorAll('.mob-nav-item');
     const mobContainer = document.querySelector('.snap-container');
 
     if (mobContainer) {
@@ -235,13 +257,20 @@ function initNavigation() {
     }
 
     // Mobile nav click handling
+    const mobNavItems = document.querySelectorAll('.mob-nav-item');
     mobNavItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
             const targetId = item.getAttribute('href');
             const targetEl = document.querySelector(targetId);
-            if (targetEl) {
+            const mobContainer = document.querySelector('.snap-container');
+            if (targetEl && mobContainer) {
+                // Temporarily disable scroll snapping to bypass browser scroll hijacking
+                mobContainer.style.scrollSnapType = 'none';
                 targetEl.scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => {
+                    mobContainer.style.scrollSnapType = 'y mandatory';
+                }, 600);
             }
         });
     });
@@ -252,16 +281,24 @@ function initNavigation() {
             alert("SECURE COMMAND CENTRE MENU ACTIVE\nIdentity Verification Code: OP_01");
         });
     }
+}
 
-    function switchTab(targetId, activeButton) {
-        // Hide all tabs
-        tabs.forEach(tab => {
-            tab.classList.add('hidden');
-            tab.style.display = '';
-        });
-        
-        // Show target tab with correct flex direction
-        const targetTab = document.getElementById(targetId);
+function switchTab(targetId, activeButtonId) {
+    const tabs = document.querySelectorAll('.dashboard-tab');
+    const btnOverview = document.getElementById('btn-tab-overview');
+    const btnCard = document.getElementById('btn-tab-card');
+    const btnProcess = document.getElementById('btn-tab-process');
+    const activeButton = document.getElementById(activeButtonId);
+
+    // Hide all tabs
+    tabs.forEach(tab => {
+        tab.classList.add('hidden');
+        tab.style.display = '';
+    });
+    
+    // Show target tab with correct flex direction
+    const targetTab = document.getElementById(targetId);
+    if (targetTab) {
         targetTab.classList.remove('hidden');
         if (targetId === 'tab-content-card') {
             targetTab.style.display = 'flex';
@@ -272,49 +309,88 @@ function initNavigation() {
         } else {
             targetTab.style.display = 'block';
         }
+    }
 
-        // Reset sidebar button highlights
-        [btnOverview, btnCard, btnProcess].forEach(btn => {
+    // Reset sidebar button highlights
+    [btnOverview, btnCard, btnProcess].forEach(btn => {
+        if (btn) {
             btn.classList.remove('bg-primary-container', 'text-on-primary-container', 'border-2', 'border-primary', '-mr-2');
             btn.classList.add('text-on-surface-variant');
-        });
+        }
+    });
 
-        // Add highlight to active button
+    // Add highlight to active button
+    if (activeButton) {
         activeButton.classList.add('bg-primary-container', 'text-on-primary-container', 'border-2', 'border-primary', '-mr-2');
         activeButton.classList.remove('text-on-surface-variant');
-
-        // Scroll to top
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function updateMobileNav(sectionId) {
-        mobNavItems.forEach(item => {
-            const isActive = item.getAttribute('data-section') === sectionId;
-            if (isActive) {
-                item.classList.remove('opacity-50', 'text-on-surface-variant');
-                item.classList.add('text-secondary');
-                item.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
-            } else {
-                item.classList.add('opacity-50', 'text-on-surface-variant');
-                item.classList.remove('text-secondary');
-                item.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
-            }
-        });
+    // Reset desktop header highlights
+    const headerProfile = document.getElementById('nav-profile-lnk');
+    const headerAnalysis = document.getElementById('nav-analysis-lnk');
+    const headerProcess = document.getElementById('nav-process-lnk');
+    [headerProfile, headerAnalysis, headerProcess].forEach(lnk => {
+        if (lnk) {
+            lnk.className = "font-headline uppercase font-black tracking-tighter text-4xl text-on-surface-variant hover:text-primary transition-colors cursor-pointer";
+        }
+    });
+
+    // Highlight active desktop header
+    let activeHeader = null;
+    if (targetId === 'tab-content-card') activeHeader = headerProfile;
+    else if (targetId === 'tab-content-overview') activeHeader = headerAnalysis;
+    else if (targetId === 'tab-content-process') activeHeader = headerProcess;
+
+    if (activeHeader) {
+        activeHeader.className = "font-headline uppercase font-black tracking-tighter text-4xl text-primary border-b-4 border-primary-container pb-1 cursor-default";
     }
 
-    function disconnectIdentity() {
-        // Hide layouts
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateMobileNav(sectionId) {
+    const mobNavItems = document.querySelectorAll('.mob-nav-item');
+    mobNavItems.forEach(item => {
+        const dataSec = item.getAttribute('data-section');
+        const isActive = dataSec === sectionId || (sectionId === 'mob-impact' && dataSec === 'mob-execution');
+        if (isActive) {
+            item.classList.remove('opacity-50', 'text-on-surface-variant');
+            item.classList.add('text-secondary');
+            item.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+        } else {
+            item.classList.add('opacity-50', 'text-on-surface-variant');
+            item.classList.remove('text-secondary');
+            item.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+        }
+    });
+}
+
+function disconnectIdentity() {
+    const landing = document.getElementById('landing-screen');
+    const desktopDashboard = document.getElementById('desktop-dashboard');
+    const mobileDashboard = document.getElementById('mobile-dashboard');
+    const usernameInput = document.getElementById('github-username');
+    const mobContainer = document.querySelector('.snap-container');
+
+    // Reset layout displays
+    if (desktopDashboard) {
         desktopDashboard.classList.remove('dash-visible');
         desktopDashboard.classList.add('hidden');
-        mobileDashboard.classList.add('hidden');
-        
-        // Reset input field
-        usernameInput.value = '';
-        
-        // Show landing
-        landing.classList.remove('hidden');
-        window.scrollTo({ top: 0 });
     }
+    if (mobileDashboard) {
+        mobileDashboard.classList.add('hidden');
+    }
+    if (usernameInput) {
+        usernameInput.value = '';
+    }
+    if (landing) {
+        landing.classList.remove('hidden');
+    }
+    if (mobContainer) {
+        mobContainer.scrollTop = 0;
+    }
+    window.scrollTo({ top: 0 });
 }
 
 /* ==========================================================================
@@ -371,6 +447,9 @@ function synthesizeIdentity(username) {
                         loaderOverlay.classList.remove('loader-active');
                         document.getElementById('landing-screen').classList.add('hidden');
                         
+                        // Reset to Analysis tab upon login
+                        switchTab('tab-content-overview', 'btn-tab-overview');
+
                         // Decide layout on window size
                         if (window.innerWidth >= 768) {
                             const dd = document.getElementById('desktop-dashboard');
@@ -378,6 +457,10 @@ function synthesizeIdentity(username) {
                             dd.classList.add('dash-visible');
                         } else {
                             document.getElementById('mobile-dashboard').classList.remove('hidden');
+                            const mobContainer = document.querySelector('.snap-container');
+                            if (mobContainer) {
+                                mobContainer.scrollTop = 0;
+                            }
                         }
 
                         // Trigger active reveal scroll class
@@ -459,20 +542,50 @@ function processGitHubStats(user, repos) {
         else if (loc.includes('brazil') || loc.includes('chile')) region = 'S_AMERICA';
     }
 
-    // DevScore metrics mapping
-    const logicScore = parseFloat(Math.min(99.9, 70 + (repos.length * 0.4) + (user.followers * 0.05)).toFixed(1));
-    const speedScore = parseFloat(Math.min(99.9, 65 + (user.public_gists * 1.8) + (user.following * 0.05)).toFixed(1));
-    
+    const reposCount = user.public_repos || 0;
+    const gistsCount = user.public_gists || 0;
+    const followersCount = user.followers || 0;
+    const uniqueLanguagesCount = languages.length;
+
+    // 1. Repositories (Quantity & Consistency) — Max 20 points
+    const reposWeight = Math.min(20, reposCount * 0.5);
+
+    // 2. Gists (Snippets & Tools) — Max 5 points
+    const gistsWeight = Math.min(5, gistsCount * 0.5);
+
+    // 3. Commits / Contributions (Velocity) — Max 15 points
+    const commitsWeight = Math.min(15, commitsCount / 80);
+
+    // 4. Stargazers (Quality & Popularity) — Max 20 points
+    const starsWeight = 20 * (1 - Math.exp(-stars / 500));
+
+    // 5. Followers (Community Reach) — Max 15 points
+    const followersWeight = 15 * (1 - Math.exp(-followersCount / 300));
+
+    // 6. Language Diversity (Versatility) — Max 15 points
+    const languagesWeight = Math.min(15, uniqueLanguagesCount * 3);
+
+    // 7. Profile Completeness (Details) — Max 10 points
+    let completenessWeight = 0;
+    if (user.name) completenessWeight += 2.5;
+    if (user.bio) completenessWeight += 2.5;
+    if (user.location) completenessWeight += 2.5;
+    if (user.blog || user.email || user.twitter_username) completenessWeight += 2.5;
+
+    const aggregatePower = parseFloat((reposWeight + gistsWeight + commitsWeight + starsWeight + followersWeight + languagesWeight + completenessWeight).toFixed(1));
+
+    // Back-calculate scores for standard dashboard visual scales (scaled out of 100)
+    const logicScore = parseFloat(Math.min(99.9, (reposWeight / 20 * 40) + (languagesWeight / 15 * 35) + (starsWeight / 20 * 25)).toFixed(1));
+    const speedScore = parseFloat(Math.min(99.9, (commitsWeight / 15 * 45) + (gistsWeight / 5 * 30) + (followersWeight / 15 * 25)).toFixed(1));
+
     let impactText = 'MED';
-    if (stars > 100 || user.followers > 200) {
+    if (stars > 100 || followersCount > 200) {
         impactText = 'MAX';
-    } else if (stars > 20 || user.followers > 50) {
+    } else if (stars > 20 || followersCount > 50) {
         impactText = 'HIGH';
     }
 
-    const aggregatePower = parseFloat(((logicScore + speedScore + (impactText === 'MAX' ? 99 : (impactText === 'HIGH' ? 88 : 75))) / 3).toFixed(1));
-    
-    // Class label
+    // Class label assignment
     let classLabel = 'Operator';
     if (aggregatePower >= 90) classLabel = 'Elite';
     else if (aggregatePower >= 75) classLabel = 'Specialist';
@@ -521,9 +634,26 @@ function getSyntheticFallbackProfile(username) {
     const languagesList = ['JAVASCRIPT', 'TYPESCRIPT', 'PYTHON', 'RUST', 'GO', 'C++', 'RUBY'];
     const topLanguage = languagesList[code % languagesList.length];
 
-    const logic = parseFloat((80 + (code % 20)).toFixed(1));
-    const speed = parseFloat((75 + (len % 25)).toFixed(1));
-    const aggregate = parseFloat(((logic + speed + 90) / 3).toFixed(1));
+    // Seed variables to behave deterministically based on username
+    const reposCount = (code % 35) + 1; // 1 to 35 repos
+    const gistsCount = code % 6; // 0 to 5 gists
+    const followersCount = (code * 3) % 250; // 0 to 249 followers
+    const stars = (code * 7) % 600; // 0 to 599 stars
+    const commitsCount = (reposCount * 12) + (stars * 3) + (followersCount * 2);
+    const uniqueLanguagesCount = (code % 4) + 1; // 1 to 4 unique languages
+
+    const reposWeight = Math.min(20, reposCount * 0.5);
+    const gistsWeight = Math.min(5, gistsCount * 0.5);
+    const commitsWeight = Math.min(15, commitsCount / 80);
+    const starsWeight = 20 * (1 - Math.exp(-stars / 500));
+    const followersWeight = 15 * (1 - Math.exp(-followersCount / 300));
+    const languagesWeight = Math.min(15, uniqueLanguagesCount * 3);
+    const completenessWeight = 7.5; // fallback defaults: Name + Bio + Location
+
+    const aggregate = parseFloat((reposWeight + gistsWeight + commitsWeight + starsWeight + followersWeight + languagesWeight + completenessWeight).toFixed(1));
+
+    const logic = parseFloat(Math.min(99.9, (reposWeight / 20 * 40) + (languagesWeight / 15 * 35) + (starsWeight / 20 * 25)).toFixed(1));
+    const speed = parseFloat(Math.min(99.9, (commitsWeight / 15 * 45) + (gistsWeight / 5 * 30) + (followersWeight / 15 * 25)).toFixed(1));
 
     const regionCodes = ['E_EUROPE', 'US_WEST', 'US_EAST', 'ASIA_PAC', 'GLOBAL_NET'];
     const region = regionCodes[code % regionCodes.length];
@@ -533,17 +663,17 @@ function getSyntheticFallbackProfile(username) {
         username: username,
         avatarUrl: `https://api.dicebear.com/7.x/identicon/svg?seed=${username}`,
         primaryLang: topLanguage,
-        annualCommits: `${(5 + (code % 8)).toFixed(1)}k`,
+        annualCommits: commitsCount >= 1000 ? `${(commitsCount / 1000).toFixed(1)}k` : `${commitsCount}`,
         successRate: `${(95 + (code % 5) * 0.9).toFixed(1)}%`,
         aggregatePower: aggregate,
-        level: aggregate >= 90 ? 'LEVEL: SUPREME' : 'LEVEL: FORWARD',
+        level: aggregate >= 90 ? 'LEVEL: SUPREME' : (aggregate >= 75 ? 'LEVEL: FORWARD' : 'LEVEL: DEPLOYED'),
         topologyDesc: 'API retrieval fallback. Synthesized dynamic pattern verification using localized network statistics models.',
         region: region,
-        classLabel: aggregate >= 90 ? 'Class: Elite' : 'Class: Specialist',
+        classLabel: aggregate >= 90 ? 'Class: Elite' : (aggregate >= 75 ? 'Class: Specialist' : 'Class: Operator'),
         serial: `${String(code % 999).padStart(3, '0')}/999`,
         logicScore: logic,
         speedScore: speed,
-        impactScore: aggregate >= 90 ? 'MAX' : 'HIGH',
+        impactScore: aggregate >= 90 ? 'MAX' : (aggregate >= 75 ? 'HIGH' : 'MED'),
         outputTitle: `Synchronizing\n${username.toUpperCase()}`,
         outputText: `Generated a high-fidelity synthetic model for ${username}. Profile stats reflect relative repo indices and logical complexity parameters.`
     };
@@ -557,14 +687,14 @@ function getAlexVanguardTemplate() {
         primaryLang: 'RUST',
         annualCommits: '12.4k',
         successRate: '99.1%',
-        aggregatePower: 98.4,
-        level: 'LEVEL: SUPREME',
+        aggregatePower: 88.3,
+        level: 'LEVEL: FORWARD',
         topologyDesc: 'System architecture integrity remains at peak performance. Pattern recognition across 42 disparate codebases indicates a Tier-1 logic synthesizer.',
         region: 'E_EUROPE',
-        classLabel: 'Class: Elite',
+        classLabel: 'Class: Specialist',
         serial: '001/999',
-        logicScore: 98.2,
-        speedScore: 84.5,
+        logicScore: 92.4,
+        speedScore: 87.6,
         impactScore: 'MAX',
         outputTitle: 'Architecting\nThe Void',
         outputText: 'Led the migration of legacy core systems into a decentralized micro-kernel structure. Resulted in a 400% reduction in latency for high-throughput nodes.'

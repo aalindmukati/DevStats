@@ -41,9 +41,43 @@
 
 /* Base resets & layouts */
 body {
-    background-color: #f5f0e8;
+    /* Premium editorial surface:
+       – warm off-white base (#f7f3ec)
+       – very soft radial light bloom from upper-center
+       – no dark corners, no hard gradients */
+    background-color: #f7f3ec;
+    background-image:
+        /* Radial lighting from upper-center — extremely subtle */
+        radial-gradient(
+            ellipse 90% 60% at 50% -5%,
+            rgba(255, 252, 240, 0.72) 0%,
+            rgba(247, 243, 236, 0) 70%
+        ),
+        /* Very faint warm bloom at left-center for depth */
+        radial-gradient(
+            ellipse 55% 55% at -5% 45%,
+            rgba(255, 248, 220, 0.18) 0%,
+            rgba(247, 243, 236, 0) 65%
+        );
+    background-attachment: fixed;
     font-family: "Inter", sans-serif;
     overflow-x: hidden;
+    position: relative;
+}
+
+/* Paper/noise texture layer — almost invisible grain */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    /* SVG-based noise pattern — single-pass, extremely light */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+    opacity: 0.028;
+    mix-blend-mode: multiply;
 }
 
 /* Custom styles from templates */
